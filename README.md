@@ -297,9 +297,8 @@ parent directory (`AnomaliDedection`, `SilahTespit`, `TerkEdilmisNesne`, `YuzTes
 
 ---
 
-## License / Attribution
+## License
 
-This application is for an academic thesis. Models used:
-- Ultralytics YOLOv8 (AGPL-3.0)
-- InsightFace ArcFace (Apache-2.0)
-- PySide6 (LGPL)
+This project is released under the GNU Affero General Public License v3.0. See `LICENSE`.
+
+YOLOv8 is AGPL-3.0, so this code is AGPL-3.0 as well. Other components keep their own licenses: InsightFace ArcFace is Apache-2.0 and PySide6 is LGPL.
