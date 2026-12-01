@@ -1,0 +1,350 @@
+[
+ {
+  "scen": "S1",
+  "mode": "global",
+  "k_global": 0,
+  "U": 114.0,
+  "peak": 114,
+  "over": 100,
+  "fps": 8.8,
+  "tasks": {
+   "abandoned": {
+    "k": 0,
+    "phase": 0,
+    "rate": 8.77,
+    "resp": 5.14
+   },
+   "face": {
+    "k": 0,
+    "phase": 0,
+    "rate": 8.77,
+    "resp": 0.2
+   }
+  }
+ },
+ {
+  "scen": "S1",
+  "mode": "global",
+  "k_global": 3,
+  "U": 28.5,
+  "peak": 114,
+  "over": 25,
+  "fps": 30.0,
+  "tasks": {
+   "abandoned": {
+    "k": 3,
+    "phase": 0,
+    "rate": 7.5,
+    "resp": 5.16
+   },
+   "face": {
+    "k": 3,
+    "phase": 0,
+    "rate": 7.5,
+    "resp": 0.22
+   }
+  }
+ },
+ {
+  "scen": "S1",
+  "mode": "uniform",
+  "k_global": 0,
+  "U": 22.8,
+  "peak": 83,
+  "over": 20,
+  "fps": 30.0,
+  "tasks": {
+   "abandoned": {
+    "k": 4,
+    "phase": 1,
+    "rate": 6.0,
+    "resp": 5.2
+   },
+   "face": {
+    "k": 4,
+    "phase": 0,
+    "rate": 6.0,
+    "resp": 0.25
+   }
+  }
+ },
+ {
+  "scen": "S1",
+  "mode": "lambda",
+  "k_global": 0,
+  "U": 31.1,
+  "peak": 114,
+  "over": 25,
+  "fps": 30.0,
+  "tasks": {
+   "abandoned": {
+    "k": 2,
+    "phase": 0,
+    "rate": 10.0,
+    "resp": 5.13
+   },
+   "face": {
+    "k": 3,
+    "phase": 0,
+    "rate": 7.5,
+    "resp": 0.22
+   }
+  }
+ },
+ {
+  "scen": "S2",
+  "mode": "global",
+  "k_global": 0,
+  "U": 187.0,
+  "peak": 187,
+  "over": 100,
+  "fps": 5.3,
+  "tasks": {
+   "anomaly": {
+    "k": 0,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 1.24
+   },
+   "weapon": {
+    "k": 0,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 0.43
+   },
+   "face": {
+    "k": 0,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 0.27
+   }
+  }
+ },
+ {
+  "scen": "S2",
+  "mode": "global",
+  "k_global": 3,
+  "U": 46.8,
+  "peak": 187,
+  "over": 25,
+  "fps": 21.4,
+  "tasks": {
+   "anomaly": {
+    "k": 3,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 1.24
+   },
+   "weapon": {
+    "k": 3,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 0.43
+   },
+   "face": {
+    "k": 3,
+    "phase": 0,
+    "rate": 5.35,
+    "resp": 0.27
+   }
+  }
+ },
+ {
+  "scen": "S2",
+  "mode": "uniform",
+  "k_global": 0,
+  "U": 23.4,
+  "peak": 83,
+  "over": 38,
+  "fps": 30.0,
+  "tasks": {
+   "anomaly": {
+    "k": 7,
+    "phase": 2,
+    "rate": 3.75,
+    "resp": 1.32
+   },
+   "weapon": {
+    "k": 7,
+    "phase": 1,
+    "rate": 3.75,
+    "resp": 0.59
+   },
+   "face": {
+    "k": 7,
+    "phase": 0,
+    "rate": 3.75,
+    "resp": 0.35
+   }
+  }
+ },
+ {
+  "scen": "S2",
+  "mode": "lambda",
+  "k_global": 0,
+  "U": 33.9,
+  "peak": 138,
+  "over": 50,
+  "fps": 29.5,
+  "tasks": {
+   "anomaly": {
+    "k": 3,
+    "phase": 1,
+    "rate": 7.37,
+    "resp": 1.18
+   },
+   "weapon": {
+    "k": 6,
+    "phase": 0,
+    "rate": 4.21,
+    "resp": 0.53
+   },
+   "face": {
+    "k": 5,
+    "phase": 0,
+    "rate": 4.91,
+    "resp": 0.29
+   }
+  }
+ },
+ {
+  "scen": "S3",
+  "mode": "global",
+  "k_global": 0,
+  "U": 264.0,
+  "peak": 264,
+  "over": 100,
+  "fps": 3.8,
+  "tasks": {
+   "anomaly": {
+    "k": 0,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 1.31
+   },
+   "weapon": {
+    "k": 0,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 0.58
+   },
+   "abandoned": {
+    "k": 0,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 5.29
+   },
+   "face": {
+    "k": 0,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 0.39
+   }
+  }
+ },
+ {
+  "scen": "S3",
+  "mode": "global",
+  "k_global": 3,
+  "U": 66.0,
+  "peak": 264,
+  "over": 25,
+  "fps": 15.2,
+  "tasks": {
+   "anomaly": {
+    "k": 3,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 1.31
+   },
+   "weapon": {
+    "k": 3,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 0.58
+   },
+   "abandoned": {
+    "k": 3,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 5.29
+   },
+   "face": {
+    "k": 3,
+    "phase": 0,
+    "rate": 3.79,
+    "resp": 0.39
+   }
+  }
+ },
+ {
+  "scen": "S3",
+  "mode": "uniform",
+  "k_global": 0,
+  "U": 16.5,
+  "peak": 129,
+  "over": 19,
+  "fps": 30.0,
+  "tasks": {
+   "anomaly": {
+    "k": 15,
+    "phase": 2,
+    "rate": 1.88,
+    "resp": 1.65
+   },
+   "weapon": {
+    "k": 15,
+    "phase": 1,
+    "rate": 1.88,
+    "resp": 1.12
+   },
+   "abandoned": {
+    "k": 15,
+    "phase": 3,
+    "rate": 1.88,
+    "resp": 5.56
+   },
+   "face": {
+    "k": 15,
+    "phase": 0,
+    "rate": 1.88,
+    "resp": 0.66
+   }
+  }
+ },
+ {
+  "scen": "S3",
+  "mode": "lambda",
+  "k_global": 0,
+  "U": 43.2,
+  "peak": 184,
+  "over": 50,
+  "fps": 23.2,
+  "tasks": {
+   "anomaly": {
+    "k": 3,
+    "phase": 1,
+    "rate": 5.79,
+    "resp": 1.22
+   },
+   "weapon": {
+    "k": 6,
+    "phase": 0,
+    "rate": 3.31,
+    "resp": 0.66
+   },
+   "abandoned": {
+    "k": 19,
+    "phase": 3,
+    "rate": 1.16,
+    "resp": 5.89
+   },
+   "face": {
+    "k": 5,
+    "phase": 0,
+    "rate": 3.86,
+    "resp": 0.39
+   }
+  }
+ }
+]
