@@ -5,7 +5,7 @@ from typing import List
 
 
 def list_devices() -> List[str]:
-    """Return every available device: ['cpu', 'mps', 'cuda:0', ...]."""
+    """Returns all available devices: ['cpu', 'mps', 'cuda:0', ...]."""
     devices = ["cpu"]
     try:
         import torch

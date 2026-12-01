@@ -1,9 +1,9 @@
 """
 Cross-platform alarm sound.
 
-Plays WAV/OGG with `pygame.mixer`. On no-audio setups it fails silently —
-the application flow is not interrupted. Cooldown prevents dozens of
-sounds from overlapping in the same second.
+Plays WAV/OGG with `pygame.mixer`. Fails silently when sound cannot be played
+(no-audio) — the application flow is not interrupted. A cooldown prevents dozens
+of overlapping sounds within the same second.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _ensure_pygame_init() -> bool:
 
 def generate_alarm_wav(out_path: Path, duration_s: float = 0.6,
                        freq_hz: int = 880, sample_rate: int = 22050) -> Path:
-    """Generate a short synthetic alarm tone (WAV). ~6 KB."""
+    """Generates a short synthetic alarm tone (WAV). ~6 KB."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     n = int(duration_s * sample_rate)
@@ -54,7 +54,7 @@ def generate_alarm_wav(out_path: Path, duration_s: float = 0.6,
 
 
 def play_sound(path: Path | str, cooldown_s: float = 0.5) -> bool:
-    """Play a sound. A repeat call for the same file within cooldown_s is silently ignored."""
+    """Play a sound. Repeated calls for the same file within cooldown_s are silently ignored."""
     p = str(path)
     now = time.time()
     with _LOCK:

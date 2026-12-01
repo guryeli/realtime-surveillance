@@ -2,7 +2,7 @@
 Detection management:
   - save jpg + json (tespit_<MODULE>_<YYYY-MM-DD_HH-MM-SS>.{jpg,json})
   - play sound (with cooldown)
-  - hold "active alarm" state for the top banner
+  - keep the "active alarm" state for the top banner
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ import numpy as np
 from ..modules.base import Alarm
 from ..utils.audio import play_sound
 from ..utils.paths import DETECTIONS_DIR, SOUNDS_DIR
+from ..utils.text import put_text, text_size
 
 
 @dataclass
@@ -83,7 +84,7 @@ class AlertManager:
                 events.append(ev)
                 self._history.append(ev)
 
-        # Sound (1 s cooldown per module — avoids spam if 5 modules alarm at once)
+        # Sound (1 s cooldown per module — avoids spamming when 5 modules alarm at once)
         if self.settings.play_sound:
             now = time.time()
             last = self._sound_cooldown_per_module.get(top.module, 0.0)
@@ -101,7 +102,7 @@ class AlertManager:
     def _save(self, frame: np.ndarray, alarm: Alarm, frame_idx: int,
               t_sec: float) -> Optional[AlertEvent]:
         ts = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        # multiple alarms in the same second -> append microseconds
+        # several alarms in the same second -> append microseconds
         ts_full = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")[:-3]
         base = f"tespit_{alarm.module}_{ts_full}"
         img_path = self._dets_dir / f"{base}.jpg"
@@ -115,7 +116,7 @@ class AlertManager:
                             [int(cv2.IMWRITE_JPEG_QUALITY), 90])
                 img_str = str(img_path)
             except Exception as e:
-                print(f"[alert] screenshot save error: {e}")
+                print(f"[alert] screenshot kayıt hatası: {e}")
 
         if self.settings.save_json:
             payload = {
@@ -145,7 +146,7 @@ class AlertManager:
                     json.dump(payload, f, indent=2, ensure_ascii=False)
                 json_str = str(json_path)
             except Exception as e:
-                print(f"[alert] json save error: {e}")
+                print(f"[alert] json kayıt hatası: {e}")
 
         return AlertEvent(
             timestamp=ts,
@@ -163,16 +164,12 @@ class AlertManager:
         for d in alarm.detections:
             x1, y1, x2, y2 = d.bbox
             cv2.rectangle(vis, (x1, y1), (x2, y2), d.color, 2)
-            txt = d.label
-            (tw, th), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 1)
-            cv2.rectangle(vis, (x1, max(0, y1 - th - 6)),
-                          (x1 + tw + 6, y1), d.color, -1)
-            cv2.putText(vis, txt, (x1 + 3, y1 - 4),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 1, cv2.LINE_AA)
+            tw, th = text_size(d.label, 15)
+            put_text(vis, d.label, (x1 + 3, max(0, y1 - th - 8)), px=15,
+                     color=(0, 0, 0), bg=d.color)
         # banner
         h, w = vis.shape[:2]
         cv2.rectangle(vis, (0, 0), (w, 40), (0, 0, 200), -1)
-        cv2.putText(vis, f"ALARM [{alarm.module}] {alarm.message}",
-                    (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.75,
-                    (255, 255, 255), 2, cv2.LINE_AA)
+        put_text(vis, f"ALARM [{alarm.module}] {alarm.message}", (10, 9), px=20,
+                 color=(255, 255, 255), bold=True)
         return vis

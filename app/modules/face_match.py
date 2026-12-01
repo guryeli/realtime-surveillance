@@ -1,11 +1,15 @@
 """
-Face matching — InsightFace ArcFace (buffalo_l, w600k_r50; LFW 99.57% acc).
+Face verification — InsightFace ArcFace (buffalo_l, w600k_r50; LFW 99.57% acc).
 
-Gallery: build ArcFace embeddings from user-selected images (face_database/
-or gallery_paths) and match them to FaceDetect bboxes with cosine similarity.
+Gallery: builds ArcFace embeddings from user-selected images (face_database/ or
+gallery_paths) and matches them with FaceDetect bboxes by cosine similarity.
 
 Alarm: when a known person is detected in the scene (not whitelist semantics;
-reports who matched; can be used like a "wanted person alert").
+reports who it is on a match; can be used like a "wanted person alert").
+
+Default threshold 0.50: over all pairs of the LFW View 2 images (8,101 same-person,
+29.6 million different-person pairs) this is the ArcFace point with FAR ≈ 9×10⁻⁷,
+TAR ≈ 88.9%; in a 1:N gallery (N=10…500) the false alarm rate stays ≤ 0.05% (paper, Section 3.2).
 """
 from __future__ import annotations
 
@@ -33,7 +37,7 @@ class FaceMatchModule(BaseModule):
     """
 
     name = MODULE_FACE_MATCH
-    requires = (MODULE_FACE_MATCH,)  # runs together with face_detect
+    requires = (MODULE_FACE_MATCH,)  # works together with face_detect
 
     def __init__(self, settings, device: str):
         super().__init__(settings, device)
@@ -63,7 +67,7 @@ class FaceMatchModule(BaseModule):
 
     def _gallery_paths(self) -> List[Path]:
         paths = list(self.settings.gallery_paths or [])
-        # also add every image under face_database/
+        # also add all images under face_database/
         for ext in ("*.jpg", "*.jpeg", "*.png", "*.bmp"):
             paths.extend(str(p) for p in FACE_DB_DIR.rglob(ext))
         # uniq
@@ -73,10 +77,10 @@ class FaceMatchModule(BaseModule):
         self._gallery.clear()
         paths = self._gallery_paths()
         if not paths:
-            print("[face_match] gallery empty — add images to face_database/ "
-                  "or to the selected photos.")
+            print("[face_match] gallery boş — face_database/ veya seçilen "
+                  "fotoğraflara ekleyin.")
             return
-        print(f"[face_match] scanning {len(paths)} images for the gallery...")
+        print(f"[face_match] gallery için {len(paths)} görsel taranıyor...")
         for p in paths:
             img = cv2.imread(str(p))
             if img is None:
@@ -93,12 +97,15 @@ class FaceMatchModule(BaseModule):
             emb = face.normed_embedding
             name = p.stem
             self._gallery[name] = emb
-        print(f"[face_match] gallery ready: {len(self._gallery)} people "
+        print(f"[face_match] gallery hazır: {len(self._gallery)} kişi "
               f"({list(self._gallery.keys())[:5]}{'...' if len(self._gallery) > 5 else ''})")
 
     def reload_gallery(self) -> int:
-        """Called when the GUI requests a rescan."""
+        """If a rescan is triggered from the GUI."""
         self._build_gallery()
+        return len(self._gallery)
+
+    def gallery_size(self) -> int:
         return len(self._gallery)
 
     @staticmethod
@@ -107,7 +114,7 @@ class FaceMatchModule(BaseModule):
 
     def process(self, frame: np.ndarray, frame_idx: int, t_sec: float,
                 face_dets: Optional[List[Detection]] = None) -> ModuleResult:
-        """If face_dets is omitted, insightface runs its own detection."""
+        """If face_dets is not given, insightface runs its own detection."""
         if not self._loaded:
             self.load()
         if not self._gallery:
@@ -119,7 +126,7 @@ class FaceMatchModule(BaseModule):
         t0 = time.perf_counter()
 
         if face_dets:
-            # Crop from FaceDetect bboxes, then recognize with insightface
+            # crop by the bboxes from FaceDetect, then recognize with insightface
             for fd in face_dets:
                 x1, y1, x2, y2 = fd.bbox
                 x1 = max(0, x1); y1 = max(0, y1)
@@ -146,7 +153,7 @@ class FaceMatchModule(BaseModule):
                 emb = faces[0].normed_embedding
                 self._match_and_collect(emb, fd.bbox, t_sec, detections, alarms)
         else:
-            # insightface runs its own face detection on the full frame
+            # insightface face detection on the full frame
             try:
                 faces = self._app.get(frame)
             except Exception:
@@ -189,7 +196,7 @@ class FaceMatchModule(BaseModule):
                     Alarm(
                         module=self.name,
                         severity="ALARM",
-                        message=f"Match: {best_name} (sim {best_sim:.2f})",
+                        message=f"Eşleşme: {best_name} (sim {best_sim:.2f})",
                         detections=[detections[-1]],
                         extra=extra,
                     )

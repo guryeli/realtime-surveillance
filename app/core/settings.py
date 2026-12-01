@@ -1,16 +1,15 @@
 """
-All module settings (dataclass-based) + JSON persistence.
+All module settings (dataclass based) + JSON persistence.
 
-Each module has its own settings block; performance/device/camera settings
-sit at the top level. Settings changed from the GUI are written to JSON
-via `Settings.save()`.
+Each module has its own settings block; performance/device/camera settings are at the top level.
+Settings changed from the GUI are written to JSON with `Settings.save()`.
 """
 from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 
 # ---------------- Module settings blocks ---------------- #
@@ -18,13 +17,13 @@ from typing import List, Optional
 @dataclass
 class AnomalySettings:
     enabled: bool = False
-    # yolov8s (speed) < yolov8m (balance) < yolov8l (better for distant/small + fast motion)
+    # yolov8s (speed) < yolov8m (balance) < yolov8l (better for far/small + fast motion)
     yolo_model: str = "yolov8m.pt"           # under models/anomaly/; copy the file for yolov8l.pt
     method: str = "both"                      # "1" | "2" | "both"
     conf_threshold: float = 0.18             # lower = recall ↑ on motion blur / fast objects, FP risk ↑
-    iou_threshold: float = 0.45              # NMS; in crowds 0.5→0.45 is sometimes a more stable track
-    imgsz: int = 960                         # YOLO inference; 640→960 is a strong lever for distant/fast people (GPU recommended)
-    max_det: int = 300                       # max detections in a crowded scene
+    iou_threshold: float = 0.45              # NMS; in crowds 0.5→0.45 sometimes gives more stable tracks
+    imgsz: int = 960                         # YOLO inference; 640→960 is a strong lever for far/fast persons (GPU recommended)
+    max_det: int = 300                       # upper limit on detections in crowded scenes
 
     # Density
     max_expected_people: int = 30
@@ -49,33 +48,35 @@ class AnomalySettings:
     alarm_cooldown_seconds: float = 3.0
 
     # Speed (px/s) window — a slightly longer window for fast motion + ID noise
-    speed_history_maxlen: int = 12           # how many time samples per track (deque)
+    speed_history_maxlen: int = 12           # number of time samples per track (deque)
 
 
 @dataclass
 class WeaponSettings:
     enabled: bool = False
     yolo_model: str = "yolov8l_weapon_best.pt"
-    conf_threshold: float = 0.40              # keep high for weapons, lower FP
+    conf_threshold: float = 0.40              # keep high for weapons, reduce FP
     iou_threshold: float = 0.45
-    min_consecutive_frames: int = 2           # alarm if visible for N consecutive frames
+    min_consecutive_frames: int = 2           # alarm if visible in N consecutive analyses
 
 
 @dataclass
 class AbandonedSettings:
     enabled: bool = False
     yolo_model: str = "yolov8m.pt"            # COCO pretrained, person+bag
-    conf_threshold: float = 0.30
+    conf_threshold: float = 0.20              # tracker threshold (same as Method 1 in the evaluation)
     iou_threshold: float = 0.45
 
     # COCO classes: person=0, backpack=24, handbag=26, suitcase=28
     person_class_id: int = 0
     bag_class_ids: List[int] = field(default_factory=lambda: [24, 26, 28])
 
-    # Ownership / detachment
-    ownership_distance_thresh: float = 80.0   # pixels
-    detach_distance_thresh: float = 150.0
-    abandonment_seconds: float = 5.0          # unowned for this long → alarm
+    # Ownership / detachment — fraction of the frame diagonal (same as 120/180 px @ 720×480; ≈204/306 px at 1280×720)
+    ownership_distance_frac: float = 0.139
+    detach_distance_frac: float = 0.208
+    abandonment_seconds: float = 5.0          # separation longer than this → alarm
+    init_seconds: float = 3.0                 # time the bag must be seen before an owner is assigned
+    persist_seconds: float = 6.0              # lost tracks are kept at their last position for this long (equivalent of DeepSORT max_age=30)
 
 
 @dataclass
@@ -84,22 +85,22 @@ class FaceDetectSettings:
     yolo_model: str = "yolov8l-face.pt"
     conf_threshold: float = 0.30
     iou_threshold: float = 0.45
-    min_face_size: int = 24                   # drop faces smaller than this
+    min_face_size: int = 24                   # drop faces smaller than this size
 
 
 @dataclass
 class FaceMatchSettings:
     """ArcFace-based 1:N gallery match.
 
-    Requires FaceDetectSettings.enabled = True to be active.
-    Gallery: every jpg/png under face_database/. Each file is one person
-    (filename = person name, e.g. enes.jpg).
+    FaceDetectSettings.enabled must be True for it to be active.
+    Gallery: all jpg/png files under face_database/. Each file is one person
+    (file name = person name, e.g. enes.jpg).
     """
     enabled: bool = False
     arcface_model: str = "buffalo_l"          # insightface model_zoo
-    similarity_threshold: float = 0.50        # cosine, above this = match
+    similarity_threshold: float = 0.50        # cosine, above = match (LFW: FAR≈9e-7)
     gallery_paths: List[str] = field(default_factory=list)
-    rebuild_gallery: bool = True              # scan on first launch
+    rebuild_gallery: bool = True              # scan at first start
 
 
 # ---------------- General settings ---------------- #
@@ -113,23 +114,41 @@ class CameraSettings:
     output_resolution: str = "720p"           # "480p"|"720p"|"1080p"|"native"
     fps_cap: int = 30
 
-    # Debug: use a local video file as the source, like a webcam (OpenCV file capture)
+    # Debug: use a local video file as a source like a webcam (OpenCV file capture)
     debug_video_enabled: bool = False
     debug_video_path: str = ""                # .mp4 / .avi / .mov ...
-    debug_video_loop: bool = True             # rewind to the start when finished, continuous test
+    debug_video_loop: bool = True             # rewind when finished, continuous testing
     # True: play in real time at the video's own FPS; drop intermediate frames (grab) if processing cannot keep up
-    # False: read as fast as possible (benchmark / heavy-processing mode)
+    # False: read as fast as possible (benchmark / heavy processing mode)
     debug_video_sync_realtime: bool = True
+
+
+def _default_delta_t() -> Dict[str, float]:
+    # Module times (ms) measured in the integrated application on Apple M4 (MPS), 1280×720
+    return {"anomaly": 49.0, "weapon": 55.0, "abandoned": 31.0,
+            "face_detect": 83.0, "face_match": 46.0}
+
+
+def _default_max_skip() -> Dict[str, int]:
+    # K_max: frame-skip upper bounds derived from the detection requirement
+    return {"anomaly": 3, "weapon": 6, "abandoned": 19, "face": 5}
 
 
 @dataclass
 class PerformanceSettings:
     device: str = "auto"                      # auto|cpu|mps|cuda:0
     use_cpu: bool = True
-    use_gpu: bool = True                       # prefer MPS/CUDA
-    frame_skip: int = 0                        # if >0, every (N+1)th frame is processed
+    use_gpu: bool = True                       # whether MPS/CUDA should be preferred
+    frame_skip: int = 0                        # global mode: if >0, every (N+1)th frame is processed
     enable_half_precision: bool = False        # fp16 on CUDA
     seed: int = 42
+
+    # λ scheduler (core/scheduler.py)
+    schedule_mode: str = "lambda"              # "lambda" | "uniform" | "global"
+    target_fps: float = 30.0                   # frame budget T = 1000 / target_fps
+    adaptive_delta_t: bool = True              # measure and update Δt at run time
+    delta_t_ms: Dict[str, float] = field(default_factory=_default_delta_t)
+    max_skip: Dict[str, int] = field(default_factory=_default_max_skip)
 
 
 @dataclass
@@ -187,7 +206,15 @@ class Settings:
                 continue
             block = getattr(s, key)
             for k, v in value.items():
-                if hasattr(block, k):
+                if not hasattr(block, k):
+                    continue
+                cur = getattr(block, k)
+                # dict fields (delta_t_ms, max_skip): missing keys are filled with defaults
+                if isinstance(cur, dict) and isinstance(v, dict):
+                    merged = dict(cur)
+                    merged.update(v)
+                    setattr(block, k, merged)
+                else:
                     setattr(block, k, v)
         return s
 
@@ -219,7 +246,7 @@ class Settings:
         return int(cam.source)
 
     def is_debug_video_source(self) -> bool:
-        """Worker: for file source + loop logic."""
+        """For the Worker: file source + loop logic."""
         if not self.camera.debug_video_enabled:
             return False
         return bool(self.camera.debug_video_path.strip())
@@ -231,3 +258,16 @@ class Settings:
             or self.abandoned.enabled
             or self.face_detect.enabled
         )
+
+    def active_tasks(self) -> List[str]:
+        """Enabled task keys for the λ scheduler."""
+        t = []
+        if self.anomaly.enabled:
+            t.append("anomaly")
+        if self.weapon.enabled:
+            t.append("weapon")
+        if self.abandoned.enabled:
+            t.append("abandoned")
+        if self.face_detect.enabled:
+            t.append("face")
+        return t

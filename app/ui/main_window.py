@@ -25,7 +25,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.settings = settings
         self.worker: ProcessingWorker | None = None
-        self.setWindowTitle("Realtime Surveillance — Integrated Security Monitoring")
+        self.setWindowTitle("Realtime Surveillance — Entegre Güvenlik İzleme")
 
         self._build()
         self._shortcuts()
@@ -51,8 +51,8 @@ class MainWindow(QMainWindow):
 
         self.setStatusBar(QStatusBar(self))
         self.statusBar().showMessage(
-            "Ready — select modules in the left panel and press Start. "
-            "F11: full screen, ESC: quit"
+            "Hazır — sol panelden modülleri seçip Başlat'a basın. "
+            "F11: tam ekran, ESC: çıkış"
         )
 
         # signals
@@ -79,8 +79,8 @@ class MainWindow(QMainWindow):
         if not self.settings.any_module_active():
             QMessageBox.warning(
                 self,
-                "No module selected",
-                "Enable at least one module (Anomaly, Weapon, Abandoned, Face, ...).",
+                "Modül seçilmedi",
+                "En az bir modülü etkinleştirin (Anomali, Silah, Terk, Yüz, ...).",
             )
             return
         cam = self.settings.camera
@@ -89,8 +89,8 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(
                     self,
                     "Debug video",
-                    "Select a video file while \"Use a local video file instead of webcam / RTSP\" "
-                    "is on, or uncheck the box.",
+                    "“Webcam yerine yerel video” açıkken bir video dosyası seçin "
+                    "veya kutuyu kapatın.",
                 )
                 return
             p = Path(cam.debug_video_path.strip()).expanduser()
@@ -98,27 +98,27 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(
                     self,
                     "Debug video",
-                    f"File not found:\n{p}",
+                    f"Dosya bulunamadı:\n{p}",
                 )
                 return
-        self.video_panel.set_status("Loading models...")
-        self.video_panel.append_log("Starting...")
+        self.video_panel.set_status("Modeller yükleniyor...")
+        self.video_panel.append_log("Başlatılıyor...")
         self.worker = ProcessingWorker(self.settings)
         self.worker.frame_ready.connect(self.video_panel.update_frame)
         self.worker.status.connect(self.video_panel.append_log)
         self.worker.error.connect(self._on_worker_error)
-        self.worker.started_ok.connect(lambda: self.video_panel.append_log("Stream started."))
+        self.worker.started_ok.connect(lambda: self.video_panel.append_log("Akış başladı."))
         self.worker.start()
         self.settings_panel.set_running(True)
 
     def on_stop(self) -> None:
         if not self.worker:
             return
-        self.video_panel.append_log("Stopping...")
+        self.video_panel.append_log("Durduruluyor...")
         self.worker.stop()
         self.worker = None
         self.video_panel.reset_video()
-        self.video_panel.set_status("Stopped")
+        self.video_panel.set_status("Durduruldu")
         self.settings_panel.set_running(False)
 
     def on_reload_gallery(self) -> None:
@@ -126,13 +126,13 @@ class MainWindow(QMainWindow):
             self.worker.reload_face_gallery()
         else:
             self.video_panel.append_log(
-                "The gallery is scanned automatically when the stream starts."
+                "Akış başlatılınca galeri otomatik taranır."
             )
 
     # --------------- error handlers --------------- #
     def _on_worker_error(self, msg: str) -> None:
-        self.video_panel.append_log(f"[ERROR] {msg.splitlines()[0]}")
-        QMessageBox.critical(self, "Error", msg)
+        self.video_panel.append_log(f"[HATA] {msg.splitlines()[0]}")
+        QMessageBox.critical(self, "Hata", msg)
         self.on_stop()
 
     def closeEvent(self, e) -> None:

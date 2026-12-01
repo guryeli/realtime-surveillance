@@ -2,9 +2,9 @@
 QThread-based capture + processing worker.
 
 Structure:
-  - Capture loop runs on a separate thread (so the GUI is not blocked)
-  - FrameProcessor runs sequentially (modules in order)
-  - When a new frame is ready it is sent to the UI via the `frame_ready` signal
+  - Capture loop in a separate thread (does not block the GUI)
+  - FrameProcessor runs sequentially (modules according to the λ plan)
+  - When a new frame is ready it is sent to the UI with the `frame_ready` signal
 """
 from __future__ import annotations
 
@@ -43,36 +43,38 @@ class ProcessingWorker(QThread):
     def reload_face_gallery(self) -> None:
         if self.processor:
             n = self.processor.reload_face_gallery()
-            self.status.emit(f"Face gallery rescanned: {n} people")
+            self.status.emit(f"Yüz galerisi yeniden tarandı: {n} kişi")
+            self.status.emit(self.processor.scheduler.plan.summary())
 
     # --------------- thread main --------------- #
     def run(self) -> None:
         try:
             device = self._resolve_device()
-            self.status.emit(f"Device: {device}")
+            self.status.emit(f"Cihaz: {device}")
             self.processor = FrameProcessor(self.settings, device)
-            self.status.emit("Loading models...")
+            self.status.emit("Modeller yükleniyor...")
             self.processor.preload()
-            self.status.emit("Models ready.")
+            self.status.emit("Modeller hazır.")
+            self.status.emit(self.processor.scheduler.plan.summary())
             self._open_capture()
             if self._cap is None or not self._cap.isOpened():
                 if self.settings.is_debug_video_source():
                     self.error.emit(
-                        "Could not open the debug video (check the file path or codec)."
+                        "Debug video açılamadı (dosya yolu veya codec kontrol edin)."
                     )
                 else:
-                    self.error.emit("Could not open the camera / stream.")
+                    self.error.emit("Kamera / akış açılamadı.")
                 return
             if self.settings.is_debug_video_source():
                 self.status.emit(
-                    f"Debug: video source — {Path(self.settings.camera.debug_video_path.strip()).name}"
+                    f"Debug: video kaynağı — {Path(self.settings.camera.debug_video_path.strip()).name}"
                 )
             self.started_ok.emit()
             self._running = True
             self._loop()
         except Exception as e:
             import traceback
-            self.error.emit(f"Worker error: {e}\n{traceback.format_exc()}")
+            self.error.emit(f"Worker hatası: {e}\n{traceback.format_exc()}")
         finally:
             self._cleanup()
 
@@ -92,12 +94,12 @@ class ProcessingWorker(QThread):
         if is_file:
             p = Path(str(src))
             if not p.is_file():
-                self.error.emit(f"Debug video not found:\n{p}")
+                self.error.emit(f"Debug video bulunamadı:\n{p}")
                 self._cap = None
                 return
         cap = cv2.VideoCapture(str(src) if isinstance(src, str) else src)
         if not is_file:
-            # Webcam / RTSP: request resolution (can cause issues on some backends for a file source)
+            # Webcam / RTSP: resolution request (may cause problems with some backends for file sources)
             ow, oh = self.settings.output_size()
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, ow)
             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, oh)
@@ -124,8 +126,8 @@ class ProcessingWorker(QThread):
         frame_period = 1.0 / playback_fps
         next_due = time.perf_counter()
         self.status.emit(
-            f"Debug: real-time sync — source {vf:.1f} FPS, "
-            f"target {playback_fps:.1f} FPS (frames are skipped if processing cannot keep up)."
+            f"Debug: gerçek zaman senkron — kaynak {vf:.1f} FPS, "
+            f"hedef {playback_fps:.1f} FPS (işlem yetişmezse kare atlanır)."
         )
 
         while self._running:
@@ -159,7 +161,7 @@ class ProcessingWorker(QThread):
                 out: FrameOutput = self.processor.process(frame, t_video)
             except Exception as e:
                 import traceback
-                self.error.emit(f"Processing error: {e}\n{traceback.format_exc()}")
+                self.error.emit(f"İşleme hatası: {e}\n{traceback.format_exc()}")
                 break
             self.frame_ready.emit(out)
 
@@ -169,7 +171,7 @@ class ProcessingWorker(QThread):
                 time.sleep(stall)
 
     def _loop_webcam_or_video_max_speed(self, t_start: float) -> None:
-        """Webcam / RTSP or file (sync off): cap with fps_cap, or full speed."""
+        """Webcam / RTSP or file (sync off): upper limit with fps_cap or full speed."""
         assert self._cap is not None
         is_file = self.settings.is_debug_video_source()
         target_fps = max(1, int(self.settings.camera.fps_cap))
@@ -190,11 +192,11 @@ class ProcessingWorker(QThread):
                             cap.release()
                             self._open_capture()
                             if self._cap is None or not self._cap.isOpened():
-                                self.error.emit("Could not reopen the debug video.")
+                                self.error.emit("Debug video yeniden açılamadı.")
                                 break
-                        self.status.emit("Debug: end of video — rewound to the start (loop).")
+                        self.status.emit("Debug: video sonu — döngü ile başa sarıldı.")
                         continue
-                    self.status.emit("Debug: video finished (loop off). Stream stopped.")
+                    self.status.emit("Debug: video bitti (döngü kapalı). Akış durdu.")
                     break
                 time.sleep(0.05)
                 continue
@@ -204,7 +206,7 @@ class ProcessingWorker(QThread):
                 out: FrameOutput = self.processor.process(frame, t_video)
             except Exception as e:
                 import traceback
-                self.error.emit(f"Processing error: {e}\n{traceback.format_exc()}")
+                self.error.emit(f"İşleme hatası: {e}\n{traceback.format_exc()}")
                 break
             self.frame_ready.emit(out)
 
@@ -216,7 +218,7 @@ class ProcessingWorker(QThread):
                 last_t = time.perf_counter()
 
     def _rewind_or_stop_debug_video(self) -> bool:
-        """True = keep looping, False = worker exits."""
+        """True = continue the loop, False = worker exits."""
         if not self.settings.is_debug_video_source():
             return False
         if self.settings.camera.debug_video_loop:
@@ -226,11 +228,11 @@ class ProcessingWorker(QThread):
                 self._cap.release()
                 self._open_capture()
                 if self._cap is None or not self._cap.isOpened():
-                    self.error.emit("Could not reopen the debug video.")
+                    self.error.emit("Debug video yeniden açılamadı.")
                     return False
-            self.status.emit("Debug: end of video — rewound to the start (loop).")
+            self.status.emit("Debug: video sonu — döngü ile başa sarıldı.")
             return True
-        self.status.emit("Debug: video finished (loop off). Stream stopped.")
+        self.status.emit("Debug: video bitti (döngü kapalı). Akış durdu.")
         return False
 
     def _cleanup(self) -> None:
@@ -240,4 +242,4 @@ class ProcessingWorker(QThread):
             except Exception:
                 pass
             self._cap = None
-        self.status.emit("Worker closed.")
+        self.status.emit("Worker kapandı.")

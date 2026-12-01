@@ -39,21 +39,22 @@ class VideoPanel(QWidget):
             "background:#0f172a;color:#94a3b8;font-weight:700;"
             "font-size:18px;padding:6px;"
         )
-        self.banner.setText("System ready")
+        self.banner.setText("Sistem hazır")
         layout.addWidget(self.banner)
 
         # MIDDLE: video area
-        self.video = QLabel("Press Start")
+        self.video = QLabel("Başlat'a bas")
         self.video.setAlignment(Qt.AlignCenter)
         self.video.setStyleSheet("background:#000;color:#475569;font-size:18px;")
         self.video.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         layout.addWidget(self.video, 1)
 
-        # BOTTOM: status + recent detection log
+        # BOTTOM: status + latest detection log
         bottom = QFrame()
         bl = QHBoxLayout(bottom); bl.setContentsMargins(8, 4, 8, 6)
-        self.status_label = QLabel("FPS — | waiting")
+        self.status_label = QLabel("FPS — | bekleniyor")
         self.status_label.setStyleSheet("color:#cbd5e1;font-family:Menlo,Monaco,monospace;")
+        self.status_label.setWordWrap(True)
         bl.addWidget(self.status_label, 2)
 
         self.log = QTextEdit()
@@ -92,7 +93,7 @@ class VideoPanel(QWidget):
                 "font-size:20px;padding:6px;"
             )
         else:
-            self.banner.setText("Monitoring active — waiting for detections")
+            self.banner.setText("İzleme aktif — tespit bekleniyor")
             self.banner.setStyleSheet(
                 "background:#064e3b;color:#a7f3d0;font-weight:600;"
                 "font-size:16px;padding:6px;"
@@ -104,6 +105,8 @@ class VideoPanel(QWidget):
             parts.append(f"{m}:{ms:.0f}ms")
         for k, v in out.counters.items():
             parts.append(f"{k}={v}")
+        if getattr(out, "schedule_text", ""):
+            parts.append(out.schedule_text)
         self.status_label.setText("  |  ".join(parts))
 
     def set_status(self, text: str) -> None:
@@ -120,4 +123,4 @@ class VideoPanel(QWidget):
 
     def reset_video(self) -> None:
         self.video.setPixmap(QPixmap())
-        self.video.setText("Press Start")
+        self.video.setText("Başlat'a bas")

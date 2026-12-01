@@ -4,6 +4,10 @@ A **5-module real-time security monitoring application** developed as part of a
 Master's thesis. Five separate components are combined under a single GUI so the
 user can turn them on and off, tune them, and watch them live.
 
+Version 1.1 adds a per-module λ scheduler (`app/core/scheduler.py`) and makes the
+abandoned-object module match the evaluated ownership method. The interface and
+alarm text are Turkish. See `CHANGES.md`.
+
 | Module | Task | Model | Benchmark reference |
 |---|---|---|---|
 | 🚨 **Anomaly Detection** | Crowd panic + density anomaly | YOLOv8m + ByteTrack, `imgsz` 960 (set from the GUI) | UMN: F1=1.0 (v2-production); for fast motion use L + imgsz↑ |
@@ -149,10 +153,10 @@ A warning is shown before `Start` if the path is empty or the file is missing. P
 
 ### 🎒 Abandoned Object
 - **Abandonment time (s)**: if the bag does not return within this long after leaving its owner → ABANDONED → alarm
-- **Owner match distance (px)**: if the bag is within this distance of a person, that person becomes the owner
-- **Ownership state machine**: UNASSIGNED → OWNED → DETACHED → ABANDONED
-- **Detach distance (px)**: counted as "DETACHED" if the nearest person to the bag exceeds this threshold
-- **Owner ID while OWNED**: because the ByteTrack person ID changes often, the owner is **not locked to a fixed track ID**; each frame the **nearest person within the detach threshold** of the bag is treated as the carrier (backpack + walking person scenario).
+- **Separate ByteTrack trackers** for people and bags. A lost track is kept at its last position for `persist_seconds` (default 6 s).
+- **Owner-id state machine** (`OwnershipLogic`): UNASSIGNED → OWNED → DETACHED → ABANDONED. The owner is a specific track. DETACHED starts when that track disappears or the bag moves beyond the detach distance; ABANDONED follows after 5 s.
+- **Distances are fractions of the frame diagonal**: owner match 0.139, detach 0.208 (120/180 px at 720×480). The settings panel shows them as “% of diagonal”.
+- Default confidence is 0.20. `init_seconds` is 3.0.
 
 > COCO classes are used: `person=0, backpack=24, handbag=26, suitcase=28`
 

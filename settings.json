@@ -17,7 +17,23 @@
     "use_gpu": true,
     "frame_skip": 0,
     "enable_half_precision": false,
-    "seed": 42
+    "seed": 42,
+    "schedule_mode": "lambda",
+    "target_fps": 30.0,
+    "adaptive_delta_t": true,
+    "delta_t_ms": {
+      "anomaly": 49.0,
+      "weapon": 55.0,
+      "abandoned": 31.0,
+      "face_detect": 83.0,
+      "face_match": 46.0
+    },
+    "max_skip": {
+      "anomaly": 3,
+      "weapon": 6,
+      "abandoned": 19,
+      "face": 5
+    }
   },
   "alerts": {
     "save_screenshots": true,
@@ -61,7 +77,7 @@
   "abandoned": {
     "enabled": false,
     "yolo_model": "yolov8m.pt",
-    "conf_threshold": 0.3,
+    "conf_threshold": 0.2,
     "iou_threshold": 0.45,
     "person_class_id": 0,
     "bag_class_ids": [
@@ -69,9 +85,11 @@
       26,
       28
     ],
-    "ownership_distance_thresh": 80.0,
-    "detach_distance_thresh": 150.0,
-    "abandonment_seconds": 5.0
+    "ownership_distance_frac": 0.139,
+    "detach_distance_frac": 0.208,
+    "abandonment_seconds": 5.0,
+    "init_seconds": 3.0,
+    "persist_seconds": 6.0
   },
   "face_detect": {
     "enabled": false,

@@ -2,12 +2,15 @@
 Anomaly detection — crowd panic + density anomaly.
 
 Compact integrated version of Method 1 (YOLO + ByteTrack + track-level
-statistics) from the AnomaliDedection project.
+statistics) of the AnomaliDedection project.
 
 Outputs:
   - density  : grid-based density (person count + hotspot)
-  - panic    : ratio of running people + at least X runners
-  - global   : scene-wide person count over the limit
+  - panic    : share of running persons + at least X runners
+  - global   : total person count in the scene exceeds the limit
+
+Speed is computed in px/s over t_sec; when the λ scheduler calls the module sparsely,
+the speed window becomes longer in time but the unit (px/s) does not change.
 """
 from __future__ import annotations
 
@@ -90,7 +93,7 @@ class AnomalyModule(BaseModule):
     def _compute_speeds(
         self, tracks: List[Tuple[int, float, float]], t_sec: float
     ) -> Dict[int, float]:
-        """track_id → pixels/second speed. Sliding window (speed_history_maxlen)."""
+        """track_id → speed in pixels/second. Sliding window (speed_history_maxlen)."""
         speeds: Dict[int, float] = {}
         for tid, cx, cy in tracks:
             hist = self._track_history[tid]
@@ -102,7 +105,7 @@ class AnomalyModule(BaseModule):
                 speeds[tid] = d / dt
             else:
                 speeds[tid] = 0.0
-        # Drop stale tracks
+        # Clean up old tracks
         active_ids = {t[0] for t in tracks}
         for k in list(self._track_history.keys()):
             if k not in active_ids:
@@ -132,13 +135,13 @@ class AnomalyModule(BaseModule):
             parts = []
             if global_alarm:
                 parts.append(
-                    f"total {total} > {self.settings.max_expected_people}"
+                    f"toplam {total} > {self.settings.max_expected_people}"
                 )
             if local_alarm:
                 parts.append(
                     f"hotspot {local_max} > {self.settings.max_people_per_cell}"
                 )
-            msg = "Density anomaly: " + ", ".join(parts)
+            msg = "Yoğunluk anomalisi: " + ", ".join(parts)
         return triggered, msg, grid
 
     def _panic_signals(
@@ -156,8 +159,8 @@ class AnomalyModule(BaseModule):
         if ratio < self.settings.panic_running_ratio:
             return False, "", runners, total
         msg = (
-            f"Collective panic: {runners}/{total} people running "
-            f"(ratio {ratio:.0%})"
+            f"Kolektif panik: {runners}/{total} kişi koşuyor "
+            f"(oran {ratio:.0%})"
         )
         return True, msg, runners, total
 
@@ -192,7 +195,7 @@ class AnomalyModule(BaseModule):
                 )
 
         speeds = self._compute_speeds(tracks_xyc, t_sec)
-        # attach speed info to detections
+        # add speed information to detections
         sd = {tid: s for tid, s in speeds.items()}
         for d in detections:
             tid = d.extra.get("track_id")

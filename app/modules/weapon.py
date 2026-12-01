@@ -1,9 +1,9 @@
 """
 Weapon detection — fine-tuned YOLOv8L (87.47% mAP@50, ~114 FPS GPU).
 
-Multi-frame persistence: a weapon that appears and disappears in one frame
-may be a false positive. The alarm fires only if it is visible for N
-consecutive frames. Cooldown prevents spam.
+Multi-frame persistence: a weapon that appears in one frame and disappears may be an FP.
+The alarm fires if it is visible in N consecutive frames. Spam is prevented with a cooldown.
+(Under the λ scheduler, "consecutive" = two consecutive analysis frames of the module.)
 """
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ class WeaponModule(BaseModule):
                 Alarm(
                     module=self.name,
                     severity="ALARM",
-                    message=f"Weapon detected ({best.label})",
+                    message=f"Silah tespit edildi ({best.label})",
                     detections=detections.copy(),
                     extra={"top_class": best.extra.get("class", "")},
                 )

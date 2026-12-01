@@ -1,4 +1,4 @@
-"""Shared data structures between modules and the abstract Detector interface."""
+"""Common data structures shared by modules and the abstract Detector interface."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-# Module names (fixed for alarm metadata)
+# Module names (constants for alarm metadata)
 MODULE_ANOMALY = "ANOMALI"
 MODULE_WEAPON = "SILAH"
 MODULE_ABANDONED = "TERK"
@@ -27,7 +27,7 @@ class Detection:
 
 @dataclass
 class Alarm:
-    """Alarm/warning produced by a module (for the banner and disk save)."""
+    """Alarm/warning produced by a module (for the banner and saving to disk)."""
     module: str
     severity: str = "ALARM"               # "WARNING" | "ALARM"
     message: str = ""
@@ -37,7 +37,7 @@ class Alarm:
 
 @dataclass
 class ModuleResult:
-    """One module's output for a single frame."""
+    """Single-frame output of a module."""
     module: str
     detections: List[Detection] = field(default_factory=list)
     alarms: List[Alarm] = field(default_factory=list)
@@ -46,7 +46,7 @@ class ModuleResult:
 
 
 class BaseModule:
-    """Every module implements this interface."""
+    """All modules implement this interface."""
 
     name: str = "base"
 
@@ -56,7 +56,7 @@ class BaseModule:
         self._loaded = False
 
     def load(self) -> None:
-        """Lazy: call before loading heavy models."""
+        """Lazy: must be called before loading heavy models."""
         self._loaded = True
 
     def is_loaded(self) -> bool:
