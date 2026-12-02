@@ -4,14 +4,14 @@ A **5-module real-time security monitoring application** developed as part of a
 Master's thesis. Five separate components are combined under a single GUI so the
 user can turn them on and off, tune them, and watch them live.
 
-Version 1.1 adds a per-module λ scheduler (`app/core/scheduler.py`) and makes the
+Version 1.2 aligns the response-time helper with the paper and adds citation files (see `CHANGES.md`). Version 1.1 added a per-module λ scheduler (`app/core/scheduler.py`) and made the
 abandoned-object module match the evaluated ownership method. The interface and
 alarm text are Turkish. See `CHANGES.md`.
 
 | Module | Task | Model | Benchmark reference |
 |---|---|---|---|
 | 🚨 **Anomaly Detection** | Crowd panic + density anomaly | YOLOv8m + ByteTrack, `imgsz` 960 (set from the GUI) | UMN: F1=1.0 (v2-production); for fast motion use L + imgsz↑ |
-| 🔫 **Weapon Detection** | Handgun/knife detection | YOLOv8L fine-tuned (`yolov8l_weapon_best.pt`) | mAP@0.5 = **87.47%**, ~114 FPS |
+| 🔫 **Weapon Detection** | Weapon detection (single class; 9 weapon types merged) | YOLOv8L fine-tuned (`yolov8l_weapon_best.pt`) | mAP@0.5 = **87.47%**, ~114 FPS |
 | 🎒 **Abandoned Object** | Bag/suitcase separated from its owner | YOLOv8m (COCO) + ByteTrack + distance ownership | ABODA: TerkEdilmisNesne project metric |
 | 🙂 **Face Detection** | Find faces in the scene | YOLOv8L-Face (`yolov8l-face.pt`) | WIDER Face AP@0.5 0.685, **11.7 ms** |
 | 🔎 **Face Matching** | 1:N gallery match | InsightFace ArcFace `buffalo_l` | LFW **99.57% acc**, 0.70% EER |
@@ -25,15 +25,9 @@ chosen directly from those results.
 ## Quick Start
 
 ```bash
-# 1) Use the venv at the workspace root
-cd "/path/to/PythonArastirmalar"
-source venv/bin/activate
-
-# 2) Install packages specific to RealtimeSurveillance (PySide6, pygame, lap)
-pip install -r RealtimeSurveillance/requirements.txt
-
-# 3) Run
-cd RealtimeSurveillance
+git clone https://github.com/guryeli/realtime-surveillance.git
+cd realtime-surveillance
+pip install -r requirements.txt
 python run.py
 ```
 
@@ -296,6 +290,16 @@ parent directory (`AnomaliDedection`, `SilahTespit`, `TerkEdilmisNesne`, `YuzTes
 - **MPS + large models**: on M1/M2, FPS with YOLOv8L can drop to 5-8 → frame skip 2 is recommended.
 
 ---
+
+## Citation
+
+If you use this code, please cite the software archive:
+
+> Güryeli, M. E., & Deniz, C. (2026). *Realtime Surveillance: Source code for face, weapon, abandoned object and crowd anomaly detection* (Version 1.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24743273
+
+This code was developed as part of the master's thesis of M. E. Güryeli at Aydın Adnan Menderes University, supervised by Assoc. Prof. Dr. Coşkun Deniz. A `CITATION.cff` file is provided ("Cite this repository" on GitHub).
+
+**Related repositories** — integrated application: [realtime-surveillance](https://github.com/guryeli/realtime-surveillance) · components: [face-detection](https://github.com/guryeli/face-detection), [face-matching](https://github.com/guryeli/face-matching), [weapon-detection](https://github.com/guryeli/weapon-detection), [abandoned-object-detection](https://github.com/guryeli/abandoned-object-detection), [crowd-anomaly-detection](https://github.com/guryeli/crowd-anomaly-detection).
 
 ## License
 

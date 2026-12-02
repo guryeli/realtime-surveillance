@@ -1,3 +1,9 @@
+# Realtime Surveillance 1.2
+
+- `app/core/scheduler.py`: `response_time_s()` now uses the same formula as `experiments/sched_eval.py` and Equation 8 of the paper (R = c + P + Δt; c = P for the weapon, max(1 s, 2P) for the anomaly, 5 s for the abandoned object, 0 for the face). The function is not called by the GUI, so the application's behaviour and all results are unchanged.
+- Citation files (`CITATION.cff`, README "Citation" section) and links between the six repositories added.
+- Component repositories: third-party datasets removed from the repositories and their history; README "Data" sections with download links added; hard-coded local paths replaced with relative paths.
+
 # Realtime Surveillance 1.1
 
 ## Per-module λ scheduler (`app/core/scheduler.py`)

@@ -175,13 +175,17 @@ def plan_schedule(tasks: Iterable[str], delta_t: Dict[str, float], max_skip: Dic
 
 
 def response_time_s(task: str, entry: LambdaEntry, fps: float, confirm: Optional[float] = None) -> float:
-    """Estimated alarm response time of a module (s): confirmation window + one analysis period + Δt.
+    """Estimated alarm response time of a module (s): R = c + P + Δt (paper, Equation 8).
 
-    confirm: the module's own confirmation rule (s); if not given, 2 consecutive analyses
-    are assumed for the weapon and one analysis period for the others."""
+    fps is the processed frame rate, i.e. min(target FPS, 1000 / U); P = (k + 1) / fps.
+    confirm (c): the module's own confirmation window (s). Defaults: weapon P (the confirming
+    second analysis follows one period later), anomaly max(1 s, 2P), abandoned object 5 s, face 0.
+    Identical to experiments/sched_eval.py, which produced Table 19 of the paper."""
     period = (entry.skip + 1) / max(fps, 1e-6)
     if confirm is None:
-        confirm = 2 * period if task == "weapon" else period
+        confirm = {"weapon": period,
+                   "anomaly": max(1.0, 2 * period),
+                   "abandoned": 5.0}.get(task, 0.0)
     return confirm + period + entry.delta_t_ms / 1000.0
 
 
