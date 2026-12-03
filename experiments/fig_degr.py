@@ -28,5 +28,5 @@ for lang in ('tr', 'en'):
     ax.tick_params(labelsize=6.5); ax.legend(fontsize=5.8, loc='upper right')
     if lang == 'tr': comma_axes(ax, 'y')
     fig.tight_layout(pad=0.3, w_pad=0.4, h_pad=0.6)
-    fig.savefig(f'fig/degr_{lang}.png', dpi=250); plt.close(fig)
+    save(fig, 'Fig18' if lang == 'en' else 'degr_tr'); plt.close(fig)
 print('ok')

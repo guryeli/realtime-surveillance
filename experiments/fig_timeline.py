@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from chartstyle import *
 import numpy as np
 from app.core.scheduler import plan_schedule
-lang, out = sys.argv[1], sys.argv[2]
+lang = sys.argv[1] if len(sys.argv) > 1 else 'en'
+out = sys.argv[2] if len(sys.argv) > 2 else ('Fig15' if lang == 'en' else 'timeline_tr')
 DT = {"anomaly": 49, "weapon": 55, "abandoned": 31, "face_detect": 83, "face_match": 46, "face_match_active": 46}
 tasks = ['anomaly', 'weapon', 'abandoned', 'face']
 names = {'tr': {'anomaly': 'Anomali', 'weapon': 'Silah', 'abandoned': 'Terk', 'face': 'Yüz (+eşl.)'},
@@ -41,4 +42,4 @@ for ax, (mode, gk), ttl in zip(axes, modes, titles):
 axes[-1].set_xlabel('Kare indeksi (30 FPS kamera)' if lang == 'tr' else 'Frame index (30 FPS camera)')
 axes[0].text(N + 0.4, 1000 / 30 + 6, 'T = 33,3 ms' if lang == 'tr' else 'T = 33.3 ms', ha='right', fontsize=7)
 fig.tight_layout(h_pad=0.4)
-fig.savefig(out)
+save(fig, os.path.splitext(os.path.basename(out))[0])

@@ -6,7 +6,10 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from .core.settings import Settings
-from .ui.main_window import MainWindow
+from .utils import i18n
+
+i18n.install_qt()                      # optional English interface: python run.py --lang en (must precede the UI imports)
+from .ui.main_window import MainWindow  # noqa: E402
 from .utils.paths import CONFIG_PATH
 from .utils.seed import set_global_seed
 

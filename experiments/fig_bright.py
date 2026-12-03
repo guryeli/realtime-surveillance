@@ -28,5 +28,5 @@ for lang in ('tr', 'en'):
     ax.set_ylabel('Ortalama parlaklık (0–255)' if lang == 'tr' else 'Mean brightness (0–255)', fontsize=7)
     ax.set_xlabel('ABODA video' if lang == 'en' else 'ABODA videosu', fontsize=7)
     ax.tick_params(axis='y', labelsize=6.5); ax.set_ylim(0, 255)
-    fig.tight_layout(pad=0.3); fig.savefig(f'fig/bright_{lang}.png', dpi=300); plt.close(fig)
+    fig.tight_layout(pad=0.3); save(fig, 'Fig16' if lang == 'en' else 'bright_tr'); plt.close(fig)
 print({i: round(np.mean(v)) for i, v in data.items()})

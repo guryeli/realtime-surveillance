@@ -34,5 +34,5 @@ for lang in ('tr', 'en'):
         ax.set_xlabel('k (kare atlama)' if lang == 'tr' else 'k (frame skip)', fontsize=6.5); ax.set_xticks(KS); ax.tick_params(labelsize=6)
         ax.set_title(t, fontsize=7)
         if lang == 'tr': comma_axes(ax, 'y')
-    fig.tight_layout(pad=0.3, w_pad=0.6); fig.savefig(f'fig/ksweep_{lang}.png', dpi=300); plt.close(fig)
+    fig.tight_layout(pad=0.3, w_pad=0.6); save(fig, 'Fig17' if lang == 'en' else 'ksweep_tr'); plt.close(fig)
 print('ok')

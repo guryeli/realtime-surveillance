@@ -35,6 +35,9 @@ The app opens full screen. From the **left panel**, turn on the modules you want
 (Anomaly / Weapon / Abandoned / Face / Face Matching) with the checkboxes, set the
 thresholds, and press **Start**.
 
+English interface: `python run.py --lang en` (or `RS_LANG=en python run.py`) shows the interface, the on-frame
+labels and the alarm texts in English; the default interface is Turkish.
+
 Shortcuts:
 - `F11` → full screen ↔ window
 - `Esc` or `Ctrl+Q` → quit

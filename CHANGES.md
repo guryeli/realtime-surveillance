@@ -1,5 +1,8 @@
 # Realtime Surveillance 1.2
 
+- Optional English interface (`python run.py --lang en`, `app/utils/i18n.py`): Qt texts, status/log messages, on-frame labels and alarm texts are translated at run time; processing is unchanged.
+- `experiments/`: article figures as vector PDF + 600 dpi PNG with Arial/Helvetica (`chartstyle.save`); new `fig_components.py` (Figures 8, 10, 11, 13 from the component result files in `paper_data/`), `live_benchmark.py` (live measurement of the scheduling modes: FPS, processed/dropped frames, per-module mean/p95 time, CPU, memory, GPU) and `plan_timing.py` (planner run time); `fig_roc.py` can redraw Figure 9 from `results/roc_points.json`.
+- ORCID iDs of both authors in `CITATION.cff`.
 - `app/core/scheduler.py`: `response_time_s()` now uses the same formula as `experiments/sched_eval.py` and Equation 8 of the paper (R = c + P + Δt; c = P for the weapon, max(1 s, 2P) for the anomaly, 5 s for the abandoned object, 0 for the face). The function is not called by the GUI, so the application's behaviour and all results are unchanged.
 - Citation files (`CITATION.cff`, README "Citation" section) and links between the six repositories added.
 - Component repositories: third-party datasets removed from the repositories and their history; README "Data" sections with download links added; hard-coded local paths replaced with relative paths.

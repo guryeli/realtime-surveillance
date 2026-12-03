@@ -14,6 +14,8 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 
+from .i18n import tr
+
 _FONT_CANDIDATES = [
     # macOS
     "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
@@ -54,6 +56,7 @@ def _font(px: int, bold: bool):
 
 
 def text_size(text: str, px: int = 16, bold: bool = False) -> Tuple[int, int]:
+    text = tr(text)                      # English interface (optional)
     f = _font(px, bold)
     if f is None:
         (w, h), _ = cv2.getTextSize(text.translate(_TR_ASCII), cv2.FONT_HERSHEY_SIMPLEX,
@@ -67,6 +70,7 @@ def put_text(img: np.ndarray, text: str, org: Tuple[int, int], px: int = 16,
              color: Tuple[int, int, int] = (255, 255, 255), bold: bool = False,
              bg: Optional[Tuple[int, int, int]] = None, pad: int = 3) -> np.ndarray:
     """Writes text on img (BGR); org = top-left corner of the text. Modifies in place."""
+    text = tr(text)                      # English interface (optional)
     if not text:
         return img
     f = _font(px, bold)

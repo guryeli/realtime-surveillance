@@ -27,14 +27,19 @@ Run every script from this folder (`experiments/`); the repository root (`..`) m
 | `ext_metrics.py` | Bag coverage, detection retention, k* (Equation 9) and condition-specific λ plans → `results/ext.json`. |
 | `sched_eval.py` | Global / single-valued Δt / λ modes in scenarios S1–S3: U, FPS, response times → `results/sched_eval.json`. |
 | `lfw_extra.py` | LFW all-pairs ROC (29.6 M impostor pairs), TAR at low FAR, 1:N open-set DIR/FPIR → `results/lfw_extra.json`. |
-| `fig_*.py`, `chartstyle.py` | Figures 9 and 15–18 (`fig/`). |
+| `fig_*.py`, `chartstyle.py` | Figures 9 and 15–18 → `fig/Fig9`, `fig/Fig15` … `fig/Fig18` (vector PDF + 600 dpi PNG, Arial/Helvetica; Turkish versions as `*_tr`). `fig_roc.py` uses the LFW embeddings when `lfw/` is present, otherwise the stored curve points `results/roc_points.json`. |
+| `fig_components.py` | Figures 8, 10, 11 and 13 (component comparisons, Section 3) from the result files of the component repositories copied to `paper_data/` (see the docstring for the origin of each file). |
+| `live_benchmark.py` | Live measurement of the global / single-valued Δt / λ modes with the application's own `FrameProcessor` on a video played in real time: display FPS, processed-frame ratio, dropped frames, per-module mean/p95 time, CPU %, memory, GPU residency (macOS `powermetrics`, with `sudo` and `--gpu`) → `results/live_benchmark.csv`. |
+| `plan_timing.py` | Run time of the planner (k values + phase shifts), 1000 repetitions per scenario → `results/plan_timing.json`. |
 | `verify_alarms.py` | Montage of v1.1 alarm frames for visual verification. |
 
 ## Order
 ```bash
 ./run_cache_base.sh && ./run_cache_degr.sh        # ~2–3 h on a 2-core CPU
 python summarize.py && python ext_metrics.py && python sched_eval.py && python lfw_extra.py
-python fig_bright.py && python fig_ksweep.py && python fig_degr.py && python fig_roc.py
-python fig_timeline.py tr fig/timeline_tr.png && python fig_timeline.py en fig/timeline_en.png
+python fig_bright.py && python fig_ksweep.py && python fig_degr.py && python fig_components.py
+python fig_roc.py en && python fig_roc.py tr && python fig_timeline.py en && python fig_timeline.py tr
+python plan_timing.py 1000
+python live_benchmark.py --video data/aboda/video1.avi --gallery path/to/face.jpg --all   # ≈ 7 min, Apple M4 / MPS
 ```
 `results/` contains the outputs used in the article.

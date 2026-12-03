@@ -6,3 +6,11 @@ __pycache__/
 logs/
 runs/
 detections/
+
+# experiment inputs/outputs that are not distributed
+experiments/data/
+experiments/lfw/
+experiments/cache/
+experiments/fig/
+experiments/results/live_detections/
+experiments/results/live_benchmark_*.json
