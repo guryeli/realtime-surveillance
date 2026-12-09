@@ -4,7 +4,7 @@ A **5-module real-time security monitoring application** developed as part of a
 Master's thesis. Five separate components are combined under a single GUI so the
 user can turn them on and off, tune them, and watch them live.
 
-Version 1.2 aligns the response-time helper with the paper and adds citation files (see `CHANGES.md`). Version 1.1 added a per-module λ scheduler (`app/core/scheduler.py`) and made the
+Version 1.3 adds the label-overlap replay of the abandoned object module (`experiments/label_overlap_replay.py`; the application itself is unchanged). Version 1.2 aligns the response-time helper with the paper and adds citation files (see `CHANGES.md`). Version 1.1 added a per-module λ scheduler (`app/core/scheduler.py`) and made the
 abandoned-object module match the evaluated ownership method. The interface and
 alarm text are Turkish. See `CHANGES.md`.
 
@@ -298,7 +298,7 @@ parent directory (`AnomaliDedection`, `SilahTespit`, `TerkEdilmisNesne`, `YuzTes
 
 If you use this code, please cite the software archive:
 
-> Güryeli, M. E., & Deniz, C. (2026). *Realtime Surveillance: Source code for face, weapon, abandoned object and crowd anomaly detection* (Version 1.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24743273
+> Güryeli, M. E., & Deniz, C. (2026). *Realtime Surveillance: Source code for face, weapon, abandoned object and crowd anomaly detection* (Version 1.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25004249
 
 This code was developed as part of the master's thesis of M. E. Güryeli at Aydın Adnan Menderes University, supervised by Assoc. Prof. Dr. Coşkun Deniz. A `CITATION.cff` file is provided ("Cite this repository" on GitHub).
 

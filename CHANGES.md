@@ -1,3 +1,8 @@
+# Realtime Surveillance 1.3
+
+- `experiments/label_overlap_replay.py`: analysis of the multiple bag tracks and overlapping labels in Figures 6 and 12. The application's abandoned object module (`PersistentTracker`, `OwnershipLogic`, default settings) is replayed on the YOLOv8m detections of every frame of ABODA `video1.avi`, and the labels are placed in the application's drawing order and geometry. It reports how many track ids the bag receives, whether the alarmed track is still live while the banner is shown, and how often the DETACHED / ABANDONED label is readable. Input `experiments/results/video1_dets_s1.npz` (detection boxes only, the video is not included), output `experiments/results/label_overlap_replay.json`.
+- No change to the application (`app/`): it behaves exactly as in 1.2, and `app.__version__` stays `1.2.0`.
+
 # Realtime Surveillance 1.2
 
 - Optional English interface (`python run.py --lang en`, `app/utils/i18n.py`): Qt texts, status/log messages, on-frame labels and alarm texts are translated at run time; processing is unchanged.

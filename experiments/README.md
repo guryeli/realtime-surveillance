@@ -32,6 +32,7 @@ Run every script from this folder (`experiments/`); the repository root (`..`) m
 | `live_benchmark.py` | Live measurement of the global / single-valued Δt / λ modes with the application's own `FrameProcessor` on a video played in real time: display FPS, processed-frame ratio, dropped frames, per-module mean/p95 time, CPU %, memory, GPU residency (macOS `powermetrics`, with `sudo` and `--gpu`) → `results/live_benchmark.csv`. |
 | `plan_timing.py` | Run time of the planner (k values + phase shifts), 1000 repetitions per scenario → `results/plan_timing.json`. |
 | `verify_alarms.py` | Montage of v1.1 alarm frames for visual verification. |
+| `label_overlap_replay.py` | Multiple bag tracks and overlapping labels in Figures 6 and 12: replays the application's abandoned object module on the YOLOv8m detections of every frame of `video1.avi` (`results/video1_dets_s1.npz`, boxes only) with the application's drawing order and label geometry, 100 runs that differ only in which frames are analysed (start frame r mod 5, step of 4–6 frames from `default_rng(r)`) → `results/label_overlap_replay.json`. |
 
 ## Order
 ```bash
@@ -40,6 +41,8 @@ python summarize.py && python ext_metrics.py && python sched_eval.py && python l
 python fig_bright.py && python fig_ksweep.py && python fig_degr.py && python fig_components.py
 python fig_roc.py en && python fig_roc.py tr && python fig_timeline.py en && python fig_timeline.py tr
 python plan_timing.py 1000
+python label_overlap_replay.py --runs 100                                  # ≈ 1 min; uses results/video1_dets_s1.npz
 python live_benchmark.py --video data/aboda/video1.avi --gallery path/to/face.jpg --all   # ≈ 7 min, Apple M4 / MPS
 ```
-`results/` contains the outputs used in the article.
+`results/` contains the outputs used in the article. `results/video1_dets_s1.npz` holds only the cached detection boxes of `video1.avi`
+(`python cache_dets.py data/aboda/video1.avi cache/video1_s1.npz --stride 1 --conf 0.10`, reduced to `det_idx`, `det_boxes`, `fps`, `n`); the video itself is not included.
